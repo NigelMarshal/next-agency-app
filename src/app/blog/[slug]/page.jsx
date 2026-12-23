@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { getPost } from "@/lib/data";
 
 export const generateMetadata = async ({ params }) => {
-  const { slug } = params;
+  const { slug } = await params;
   const post = await getPost(slug);
   return {
     title: post.title,
@@ -25,7 +25,7 @@ const getData = async (slug) => {
 };
 
 const SinglePostPage = async ({ params }) => {
-  const { slug } = params;
+  const { slug } = await params;
   const post = await getData(slug);
 
   return (

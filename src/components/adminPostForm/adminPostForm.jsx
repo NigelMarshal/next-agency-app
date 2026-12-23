@@ -2,13 +2,25 @@
 
 import { addPost } from "@/lib/action";
 import styles from "./adminPostForm.module.css";
-import { useFormState } from "react-dom";
+import { startTransition, useActionState, useRef } from "react";
 
 const AdminPostForm = ({userId}) => {
-  const [state, formAction] = useFormState(addPost, undefined);
+  const formRef = useRef(null);
+  const [state, formAction] = useActionState(async (prevState, formData) => {
+    const result = await addPost(prevState, formData);
+    if (!result?.error) formRef.current?.reset();
+    return result;
+  }, undefined);
   
+  // React 19 empties a form after its action; this keeps the typed text after an error
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  };
+
   return (
-    <form action={formAction} className={styles.container}>
+    <form ref={formRef} action={formAction} onSubmit={handleSubmit} className={styles.container}>
       <h1>Add New Post</h1>
       <input type="hidden" name="userId" value={userId} />
       <input type="text" name="title" placeholder="Title" />
